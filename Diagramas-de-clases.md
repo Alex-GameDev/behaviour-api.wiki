@@ -1,3 +1,5 @@
+Diagramas de clases de los distintos módulos de la API. (Las clases con color más claro indican las dependencias de los distintos módulos al módulo "Core").
+
 ## Core
 ![Core class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/Documentation/Core.PNG)
 ## behaviour Trees
