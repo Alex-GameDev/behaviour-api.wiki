@@ -2,7 +2,7 @@ Diagramas de clases de los distintos módulos de la API. (Las clases con color m
 
 ## Core
 ![Core class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/Documentation/Core.PNG)
-## behaviour Trees
+## Behaviour Trees
 ![behaviour Trees class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/Documentation/behaviourTrees.PNG)
 ## State Machines
 ![State Machines class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/Documentation/StateMachines.PNG)
