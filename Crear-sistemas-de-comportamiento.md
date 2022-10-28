@@ -1,13 +1,3 @@
-## Resumen
-
-La librería se compone de un módulo principal o core y distintos módulos independientes entre sí para implementar los distintos sistemas de comportamiento.
-* Core - `behaviourAPI.Core`.
-* Árboles de comportamiento - `behaviourAPI.BehaviourTrees`.
-* Máquinas de estados - `behaviourAPI.StateMachines`.
-* Sistemas de utilidad. - `behaviourAPI.UtilitySystems`.
-
-## Como construir sistemas de comportamiento.
-
 El primer paso es crear el objeto del tipo de sistema deseado.
 
     BehaviourTree tree = new BehaviourTree();
