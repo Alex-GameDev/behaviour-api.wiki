@@ -4,9 +4,8 @@ El primer paso es crear el objeto del tipo de sistema deseado.
 
 Después se crean los nodos del sistema. Para ello se deben usar los métodos del objeto creado anteriormente y no los constructores directamente. De esta forma el grafo creará las conexiones y variables internas necesarias para la ejecución.
 
-Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar con un método Set después del constructor. Para poder crear los nodos en una sola linea, los métodos que se usan para inicializar variables fuera del constructor devuelven el propio objeto.
-
-_En este ejemplo, como `ActionBTNode` es un subtipo de `LeafNode` que añade una variable de tipo `Action`, esta debe añadirse con el método `SetAction`. Lo mismo ocurre con `PerceptionBTNode` y la variable de tipo `Perception`._
+> Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar con un método Set después del constructor. Para poder crear los nodos en una sola linea, los métodos que se usan para inicializar variables fuera del constructor devuelven el propio objeto. Esto permite crear nuevos tipos de nodos y no tener que reimplementar los métodos para instanciarlos.
+> _En este ejemplo, como `ActionBTNode` es un subtipo de `LeafNode` que añade una variable de tipo `Action`, esta debe añadirse con el método `SetAction`. Lo mismo ocurre con `PerceptionBTNode` y la variable de tipo `Perception`._
 
     LeafNode actionNode = tree.CreateLeafNode<ActionBTNode>("Action").SetAction(action);
     LeafNode perceptionNode = tree.CreateLeafNode<PerceptionBTNode>("Perception").SetPerception(perception);
@@ -36,8 +35,8 @@ Según el tipo del nodo que queramos crear, debemos pasar los nodos hijos corres
     var iterator = tree.CreateDecorator<IteratorNode>("Iter", child).SetIterations(5);
 
     // Nodos compuestos
-    var selector = tree.CreateComposite<SelectorNode>("Sel", false, child1, child2)
-    var sequencer = tree.CreateComposite<SequencerNode>("Seq", false, child1, child2)
+    var selector = tree.CreateComposite<SelectorNode>("Sel", listOfChilds, false)
+    var sequencer = tree.CreateComposite<SequencerNode>("Seq", listOfChilds, false)
 
 ## Crear una máquina de estados
 
@@ -61,8 +60,34 @@ Para crear un objeto `UtilitySystem`:
 
     UtilitySystem utilitySystem = new UtilitySystem(1.3f, 0f);
 
-- El primer parámetro es la inercia del sistema (múltiplicador para calcular la utilidad de la acción actual). 
-- El segundo es el umbral de utilidad (valor minimo de utilidad que debe tener una acción para ser seleccionada).
+- El primer parámetro es la inercia del sistema (multiplicador que se aplica a la utilidad del elemento actual). 
+- El segundo es el umbral de utilidad (valor mínimo de utilidad que debe tener un elemento para ser seleccionado).
+
+La clase base de los nodos en los sistemas de utilidad es `UtilityNode`, y contienen un valor de utilidad (float entre 0 y 1). Estos nodos se dividen en dos tipos:
+- Nodos elegibles (`UtilitySelectableNode`): Son nodos que puede seleccionar un sistema de utilidad para ejecutarlos.
+- Factores (`Factor`): Sirven para definir la utilidad de los nodos.
+
+Para crear nodos elegibles, los sistemas de utilidad tienen varios métodos dependiendo del tipo:
+
+    // Crear elementos de utilidad
+    utilitySystem.CreateUtilityElement<UtilityAction>("action", factor).SetAction(action);
+
+    // Crear grupos de elementos de utilidad
+    utilitySystem.CreateUtilityBucket<UtilityBucket>("bucket", listOfElements, threshold, inertia, bucketThreshold);
+
+Lo mismo ocurre con los nodos de tipo factor:
+
+    // Factores hoja
+    utilitySystem.CreateVariableFactor("name", () => floatVariable, min, max);
+
+    // Factores función
+    utilitySystem.CreateFunctionFactor("name", factorChild, utilityCurve);
+
+    // Factores fusión
+    utilitySystem.CreateFusionFactor<MinFusionFactor>("name", listOfChilds);
+    utilitySystem.CreateFusionFactor<MaxFusionFactor>("name", listOfChilds);
+    utilitySystem.CreateFusionFactor<WeightedFusionFactor>("name", listOfChilds).SetWeigths(listOfWeights);
+
 
 ## Nodo Inicial
 
@@ -74,4 +99,36 @@ El nodo inicial tiene una función distinta según el tipo de sistema:
 El nodo inicial de un grafo es el primer nodo de la lista, por lo que si no se modifica expresamente será el primer nodo en crearse. En la mayoría de casos tendremos que definirlo:
 
     behaviourGraph.SetStartNode(Node node)
-   
+
+## Crear subgrafos
+
+Todos los grafos de comportamiento pueden tener como subgrafos cualquier otro, independientemente de la implementación. Para ello cada grafo tiene un tipo de nodo subgrafo concreto:
+
+- Árboles de comportamiento: `SubgraphBTNode` (subtipo de `LeafBTNode`).
+- Máquinas de estados: `SubgraphState` (subtipo de `State`).
+- Sistemas de utilidad: `SubgraphUtilityElement` (subtipo de `UtilityElement`).
+
+Para crear estos subgrafos, se crea el tipo de nodo correspondiente y se pasa el subgrafo al método SetSubgraph.
+
+    SubgraphBTNode subgraph = tree.CreateLeafNode<SubgraphBTNode>("subgraph").SetSubgraph(subgraph);
+    SubgraphState subgraph = state.CreateState<SubgraphState>("subgraph").SetSubgraph(subgraph);
+    SubgraphUtilityElement subgraph = utilitySystem.CreateUtilityElement<SubgraphUtilityElement>("subgraph").SetSubgraph(subgraph);
+
+## Salir de los subgrafos
+
+Los grafos también incluyen nodos especiales que permiten salir al grafo padre. La forma de salir de un grafo es definir su propiedad Status con un valor  Success o Failure, lo que indicará que la ejecución a terminado con éxito o fallo.
+
+> Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución.
+
+> Si el grafo principal intenta salir al grafo padre, lo que ocurrirá es que se reiniciará.
+
+Para crear nodos de salida se usan los siguientes métodos, añadiendo el método SetStatus para decidir el valor del estado del grafo al salir.
+
+    tree.CreateLeafNode<ExitBTNode>("exit").SetExitStatus(Status.Sucess);
+    fsm.CreateState<ExitState>("exit").SetExitStatus(Status.Sucess);
+    utilitySystem.CreateUtilityElement<ExitUtilityElement>("exit", factor).SetExitStatus(Status.Sucess);
+
+> También se puede salir del subgrafo desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
+
+
+
