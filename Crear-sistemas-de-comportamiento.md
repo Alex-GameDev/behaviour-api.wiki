@@ -112,7 +112,7 @@ Para crear estos subgrafos, se crea el tipo de nodo correspondiente y se pasa el
 
     SubgraphBTNode subgraph = tree.CreateLeafNode<SubgraphBTNode>("subgraph").SetSubgraph(subgraph);
     SubgraphState subgraph = state.CreateState<SubgraphState>("subgraph").SetSubgraph(subgraph);
-    SubgraphUtilityElement subgraph = utilitySystem.CreateUtilityElement<SubgraphUtilityElement>("subgraph").SetSubgraph(subgraph);
+    SubgraphUtilityElement subgraph = utilitySystem.CreateUtilityElement<SubgraphUtilityElement>("subgraph", factor).SetSubgraph(subgraph);
 
 ## Salir de los subgrafos
 
