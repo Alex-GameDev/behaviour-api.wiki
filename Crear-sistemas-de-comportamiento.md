@@ -128,7 +128,7 @@ Para crear nodos de salida se usan los siguientes métodos, añadiendo el métod
     fsm.CreateState<ExitState>("exit").SetExitStatus(Status.Sucess);
     utilitySystem.CreateUtilityElement<ExitUtilityElement>("exit", factor).SetExitStatus(Status.Sucess);
 
-> También se puede salir del subgrafo desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
+> También se puede salir del subgrafo interrumpiendo la ejecución del nodo que lo contiene desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
 
 
 
