@@ -116,11 +116,11 @@ Para crear estos subgrafos, se crea el tipo de nodo correspondiente y se pasa el
 
 ## Salir de los subgrafos
 
-Los grafos también incluyen nodos especiales que permiten salir al grafo padre. La forma de salir de un grafo es definir su propiedad Status con un valor  Success o Failure, lo que indicará que la ejecución a terminado con éxito o fallo.
+La forma de salir de un grafo es **hacer que su ejecución termine, haciendo que su propiedad Status tenga un valor Success o Failure**, lo que indicará que la ejecución a terminado con éxito o fallo. Para modificar este valor se deben crear "nodos de salida".
 
 > Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución.
 
-> Si el grafo principal intenta salir al grafo padre, lo que ocurrirá es que se reiniciará.
+> Si el grafo principal intenta salir, lo que ocurrirá es que se reiniciará al no tener grafo padre.
 
 Para crear nodos de salida se usan los siguientes métodos, añadiendo el método SetStatus para decidir el valor del estado del grafo al salir.
 
