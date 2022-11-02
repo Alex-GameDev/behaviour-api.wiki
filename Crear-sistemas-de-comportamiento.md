@@ -4,12 +4,14 @@ El primer paso es crear el objeto del tipo de sistema deseado.
 
 Después se crean los nodos del sistema. Para ello se deben usar los métodos del objeto creado anteriormente y no los constructores directamente. De esta forma el grafo creará las conexiones y variables internas necesarias para la ejecución.
 
-> Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar con un método Set después del constructor. Para poder crear los nodos en una sola linea, los métodos que se usan para inicializar variables fuera del constructor devuelven el propio objeto. Esto permite crear nuevos tipos de nodos y no tener que reimplementar los métodos para instanciarlos.
+> (!) Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar con un método Set después del constructor. Para poder crear los nodos en una sola linea, los métodos que se usan para inicializar variables fuera del constructor devuelven el propio objeto. Esto permite crear nuevos tipos de nodos y no tener que reimplementar los métodos para instanciarlos.
 > _En este ejemplo, como `ActionBTNode` es un subtipo de `LeafNode` que añade una variable de tipo `Action`, esta debe añadirse con el método `SetAction`. Lo mismo ocurre con `PerceptionBTNode` y la variable de tipo `Perception`._
 
     LeafNode actionNode = tree.CreateLeafNode<ActionBTNode>("Action").SetAction(action);
     LeafNode perceptionNode = tree.CreateLeafNode<PerceptionBTNode>("Perception").SetPerception(perception);
     Composite sel = tree.CreateComposite<SelectorNode>("Sel", false, action, perception);
+
+> (!) Los nombres de los nodos deben ser únicos dentro de un mismo sistema, al igual que los nombres de las transiciones dentro de un FSM.
 
 ## Crear árboles de comportamiento
 
@@ -50,9 +52,9 @@ Para crear un estado de una máquina de estados:
 
     ActionState actionState = fsm.CreateState<ActionState>("Action").SetAction(action)    
 
-A diferencia de los otros sistemas de la API, en las máquinas de estados debemos crear las conexiones de forma explicita. Las conexiones entre estados se implementan con la clase `Transition` y contienen una variable de la clase `Perception`. Para crear una transición en una FSM:
+A diferencia de los otros sistemas de la API, en las máquinas de estados debemos crear las conexiones de forma explicita. Las conexiones entre estados se implementan con la clase `Transition` y contienen una variable de la clase `Perception`. Para crear una transición en una FSM debemos definir un nombre, los estados origen y destino y la percepción que la activa.
 
-    Transition transition = fsm.CreateTranstion("Transition", perception)
+    Transition transition = fsm.CreateTranstion("Transition", stateFrom, stateTo, perception);
 
 ## Sistemas de utilidad
 
