@@ -1,11 +1,33 @@
+# Como funcionan los grafos de comportamiento
+
+Son **grafos** formados por **nodos** y **conexiones** de distintos tipos, que permiten definir su funcionalidad. 
+
+Los grafos de comportamiento tienen un "estado de ejecución" definido en la propiedad `Status`, que es un tipo enumerado. Puede tomar cuatro valores distintos:
+
+- `Status.None` : No está ejecutándose o la ejecución ha terminado con Stop().
+- `Status.Running` : La ejecución está en proceso.
+- `Status.Success` : La ejecución ha terminado con éxito.
+- `Status.Failure` : La ejecución ha terminado con fallo.
+- `Status.Error` : La ejecución ha tenido algún error.
+
+Los grafos tienen tres métodos de ejecución:
+ - `Start`: Se llama al principio de la ejecución. Pone su estado a `Status.Running`.
+ - `Update`: Se llama cada iteración del bucle de ejecución. Pueden cambiar su estado a `Status.Success` o `Status.Failure`.
+ - `Stop`: Se llama cuando termina la ejecución. Pone su estado a `Status.None`.
+
+Los nodos de los grafos generalmente también tienen esta propiedad `Status` y los mismos métodos de ejecución, pudiendo afectar al estado del grafo. Este comportamiento común permite combinar distintos tipos de grafos entre sí.
+
+# Crear grafos de comportamiento
+
 El primer paso es crear el objeto del tipo de sistema deseado.
 
     BehaviourTree tree = new BehaviourTree();
 
-Después se crean los nodos del sistema. Para ello se deben usar los métodos del objeto creado anteriormente y no los constructores directamente. De esta forma el grafo creará las conexiones y variables internas necesarias para la ejecución.
+Después se crean los nodos del grafo. Para ello se deben usar los métodos específicos del objeto creado anteriormente y no los constructores de los nodos directamente. De esta forma el grafo creará las conexiones y variables internas necesarias para la ejecución.
 
-> (!) Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar con un método Set después del constructor. Para poder crear los nodos en una sola linea, los métodos que se usan para inicializar variables fuera del constructor devuelven el propio objeto. Esto permite crear nuevos tipos de nodos y no tener que reimplementar los métodos para instanciarlos.
-> _En este ejemplo, como `ActionBTNode` es un subtipo de `LeafNode` que añade una variable de tipo `Action`, esta debe añadirse con el método `SetAction`. Lo mismo ocurre con `PerceptionBTNode` y la variable de tipo `Perception`._
+> (!) Muchos de los métodos para crear nodos son genéricos, por lo que si una de las subclases tiene algún parámetro que no comparta con el resto, se debe inicializar después de crearlo. Esto permite crear nuevos tipos de nodos sin tener que reimplementar los métodos para instanciarlos.<br><br>
+Para poder crear e inicializar los nodos en una sola línea, los métodos (_setters_) que se usan para inicializar variables fuera del constructor devuelven el propio objeto. <br><br>
+ _En este ejemplo, como ActionBTNode es un subtipo de LeafNode que añade una variable de tipo Action, esta debe añadirse con el método SetAction. Lo mismo ocurre con PerceptionBTNode y la variable de tipo Perception._
 
     LeafNode actionNode = tree.CreateLeafNode<ActionBTNode>("Action").SetAction(action);
     LeafNode perceptionNode = tree.CreateLeafNode<PerceptionBTNode>("Perception").SetPerception(perception);
@@ -118,7 +140,7 @@ Para crear estos subgrafos, se crea el tipo de nodo correspondiente y se pasa el
 
 ## Salir de los subgrafos
 
-La forma de salir de un grafo es **hacer que su ejecución termine, haciendo que su propiedad Status tenga un valor Success o Failure**, lo que indicará que la ejecución a terminado con éxito o fallo. Para modificar este valor se deben crear "nodos de salida".
+La forma de salir de un grafo es **hacer que su ejecución termine, haciendo que su propiedad Status tenga un valor Success o Failure**, lo que indicará que la ejecución ha terminado con éxito o fallo. Para modificar este valor se deben crear "nodos de salida". 
 
 > Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución.
 
@@ -131,6 +153,4 @@ Para crear nodos de salida se usan los siguientes métodos, añadiendo el métod
     utilitySystem.CreateUtilityElement<ExitUtilityElement>("exit", factor).SetExitStatus(Status.Sucess);
 
 > También se puede salir del subgrafo interrumpiendo la ejecución del nodo que lo contiene desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
-
-
 
