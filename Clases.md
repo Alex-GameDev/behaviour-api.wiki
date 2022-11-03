@@ -2,7 +2,7 @@
 
  |Nombre | Desc | Implementado en|
  :--- | :--- | :---
- `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) | `BTNode`, `State`, `UtilitySelectableNode`
+ `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) | `BehaviourGraph`,`BTNode`, `State`, `UtilitySelectableNode`
  `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`. | `ActionBTNode`, `ActionState`, `UtilityAction`
  `IPerceptionHandler` | Obliga a implementar una propiedad de tipo `Perception`. | `PerceptionBTNode`, `Transition`
  `ISubgraphHandler` | Obliga a implementar una propiedad de tipo `BehaviourGraph` | `SubgraphBTNode`, `SubgraphState`, `UtilitySubgraph`
