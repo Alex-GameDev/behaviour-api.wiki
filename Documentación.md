@@ -62,6 +62,8 @@
 ## State Machines
 ![State Machines class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/statemachines/statemachines.png)
 
+### Clases
+
  | Nombre | Desc |
  :--- | :--- 
  `FSM`| Tipo de grafo que representa una máquina de estados. En cada iteración se ejecuta el nodo actual y se comprueban sus transiciones para cambiar de estado. 
