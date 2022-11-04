@@ -6,7 +6,7 @@
 
  |Nombre | Desc |
  :--- | :---
- `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, Stop`) 
+ `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) 
  `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`.
  `IPerceptionHandler` | Obliga a implementar una propiedad de tipo `Perception`.
  `ISubgraphHandler` | Obliga a implementar una propiedad de tipo `BehaviourGraph` 
@@ -24,9 +24,9 @@
  `Node` | Clase base de todos los nodos. Tiene conexiones de entrada y de salida.
  `Connection` | Clase base de todas las conexiones. Tiene un nodo inicial y un nodo final.
  `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
- `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func<Status>.
+ `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
  `Perception` | Clase base para las percepciones. Representa una percepción que puede realizar un agente.
- `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func<bool>.
+ `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func\<bool\>.
  `FinishExecutionPerception` | Percepción que comprueba cuando un elemento ha terminado su ejecución, leyendo el valor `Status` de un elemento. Puede activarse cuando `Status == Success`, cuando `Status == Failure` o ambas. Puede usarse para crear transiciones en una FSM que se ejecuten cuando el estado origen termine su ejecución, para salir de subgrafos, etc.
  `CompoundPerception` | Percepción compuesta por varias percepciones. Devuelve false si no tiene percepciones.
  `AndPerception` | Percepcion compuesta que devuelve true solo si todas sus percepciones devuelven true.
@@ -100,7 +100,7 @@
  `Variablefactor` | Calcula la utilidad en base a un delegado de tipo `Func<float>`. Normaliza el valor devuelto por el delegado entre 0 y 1 usando sus valores `min` y `max`.
  `FunctionFactor` | Modifica el valor de un factor usando una función de utilidad (`UtilityFunction`). Las funciones de utilidad son clases que definen un método `Evaluate` que recibe un parámetro `float` y retornan otro `float`.
 `UtilityFunction` | Clase con un método "Evaluate" que transforma un valor de utilidad (x) en otro (y).
-`CustomFunction` | El método "evaluate" ejecuta un delegado de tipo Func<float,float>
+`CustomFunction` | El método "evaluate" ejecuta un delegado de tipo Func\<float,float\>
 `LinearFunction` | La función que cambia el valor de utilidad es una función linear (y = mx + n). Los parámetros m y n se pasan al constructor.
 `PointedFunction` | La función es una linea a trozos.
 `FusionFactor` | Factor que calcula su valor de utilidad en base a varios factores.
