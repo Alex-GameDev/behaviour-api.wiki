@@ -9,7 +9,6 @@
  `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) 
  `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`.
  `IPerceptionHandler` | Obliga a implementar una propiedad de tipo `Perception`.
- `ISubgraphHandler` | Obliga a implementar una propiedad de tipo `BehaviourGraph` 
 
 ### Enums
 |Nombre | Desc |
@@ -25,6 +24,8 @@
  `Connection` | Clase base de todas las conexiones. Tiene un nodo inicial y un nodo final.
  `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
  `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
+ `EnterGraphAction` | Acción que ejecuta un grafo.
+ `ExitGraphAction` | Acción que finaliza la ejecución de un grafo con un valor `Status` dado.
  `Perception` | Clase base para las percepciones. Representa una percepción que puede realizar un agente.
  `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func\<bool\>.
  `FinishExecutionPerception` | Percepción que comprueba cuando un elemento ha terminado su ejecución, leyendo el valor `Status` de un elemento. Puede activarse cuando `Status == Success`, cuando `Status == Failure` o ambas. Puede usarse para crear transiciones en una FSM que se ejecuten cuando el estado origen termine su ejecución, para salir de subgrafos, etc.
@@ -32,7 +33,6 @@
  `AndPerception` | Percepcion compuesta que devuelve true solo si todas sus percepciones devuelven true.
  `OrPerception` | Percepcion compuesta que devuelve true si alguna de sus percepciones devuelve true.
 
- 
 ## Behaviour Trees
 ![behaviour Trees class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/behaviourtrees/behaviourTrees.png)
 
@@ -46,7 +46,6 @@
 `LeafBTNode` | Tipo de nodo que no tiene nodos hijos.
  `ActionBTNode` | Tipo de nodo hoja que ejecuta una acción y devuelve su valor `Status`. 
  `PerceptionBTNode` | Tipo de nodo hoja que ejecuta comprueba una percepción y transforman el valor booleano devuelto a `Status`. 
- `SubgraphBTNode` |Tipo de nodo hoja que ejecuta una submáquina y devuelve su valor `Status`. 
 `DecoratorNode `| Tipo de nodo que tiene un único nodo hijo y devuelve su estado modificado.
  `SuccederNode` | Tipo de nodo decorador en el que si el valor devuelto es Failure, lo cambia por Success. 
  `InverterNode` | Tipo de nodo decorador en el que si el valor devuelto es Success lo cambia por Failure y viceversa. 
@@ -68,10 +67,7 @@
  :--- | :--- 
  `FSM`| Tipo de grafo que representa una máquina de estados. En cada iteración se ejecuta el nodo actual y se comprueban sus transiciones para cambiar de estado. 
  `StackFSM` | Subtipo de FSM que permite volver al estado anterior en una transición, almacenando los estados visitados en una pila. 
- `State` | Nodo base de las máquinas de estados. Puede tener muchas conexiones de entrada y de salida.
- `ActionState` | Tipo de estado que ejecuta una acción.
- `SubgraphState` | Tipo de estado que ejecuta una submáquina.
- `ExitState` | Tipo de estado que cambia el estado de la FSM que lo contiene al especificado en `exitState.returnedStatus`.
+ `State` | Nodo base de las máquinas de estados. Puede tener muchas conexiones de entrada y de salida. Ejecuta una acción.
  `Transition` | Tipo de conexión en una máquina de estados. Comprueba una percepción y si se cumple cambia el estado de la FSM.
  `MealyTransition` | Hereda de `Transition` y añade un delegado de tipo `Action` que se ejecutará cuando se cumpla la percepción.
 
@@ -91,10 +87,7 @@
 `UtilityNode` | Nodo base de los sistemas de utilidad.
 `UtilityConnection` |
 `UtilitySelectableNode` | Nodo que pueden ser seleccionados y ejecutados por un sistema de utilidad. 
-`UtilityElement` | Nodo que calcula su utilidad con un `Factor`.
- `UtilityAction` | Nodo que ejecuta una acción.
- `UtilitySubgraph` | Nodo que ejecuta una submáquina.
- `UtilityExitNode` | Nodo que cambia el estado del sistema de utilidad que lo contiene al especificado en `exitState.returnedStatus`.
+`UtilityAction` | Nodo que calcula su utilidad con un `Factor` y ejecuta una acción.
  `UtilityBucket` | Elige entre varios elementos hijos según su utilidad y si la utilidad de este elemento es mayor al umbral definido en `bucket.bucketThreshold` se ejecutará aunque otros elementos que vayan después tengan más utilidad. 
  `Factor` | Permiten calcular la utilidad de los elementos en un sistema de utilidad. 
  `Variablefactor` | Calcula la utilidad en base a un delegado de tipo `Func<float>`. Normaliza el valor devuelto por el delegado entre 0 y 1 usando sus valores `min` y `max`.
