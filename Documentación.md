@@ -1,6 +1,57 @@
 # Diagramas de clases
 ## Core
-![Core class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/core/Core.png)
+
+```mermaid
+classDiagram
+
+class Node
+class GraphElement
+class Connection
+class BehaviourGraph
+class Status
+
+class Perception
+class CompoundPerception
+class Action
+
+class IActionHandler
+class IPerceptionHandler
+class IStatusHandler
+
+<<Abstract>> Node
+<<Abstract>> GraphElement
+<<Abstract>> Connection
+<<Abstract>> BehaviourGraph
+<<Enumeration>> Status
+<<Interface>> IActionHandler
+<<Interface>> IPerceptionHandler
+<<Interface>> IStatusHandler
+<<Abstract>> Perception
+<<Abstract>> CompoundPerception
+<<Abstract>> Action
+
+Node --|> GraphElement
+GraphElement <|-- Connection
+Node o--* Connection
+BehaviourGraph ..|> IStatusHandler
+Node --* BehaviourGraph
+Connection --* BehaviourGraph
+IStatusHandler --> Status
+ISubgraphHandler --> BehaviourGraph
+IActionHandler --> Action
+Action --> Status
+Action <|-- EnterGraphAction
+Action <|-- ExitGraphAction
+IPerceptionHandler --> Perception
+Perception <|-- ConditionPerception
+Perception <|-- CompoundPerception
+CompoundPerception <|-- AndPerception
+CompoundPerception <|-- OrPerception
+Perception <|-- TimerPerception
+Perception <|-- FinishExecutionPerception
+FinishExecutionPerception --> IStatusHandler
+Action <|-- FunctionalAction
+```
 
 ### Interfaces
 
@@ -34,8 +85,71 @@
  `OrPerception` | Percepcion compuesta que devuelve true si alguna de sus percepciones devuelve true.
 
 ## Behaviour Trees
-![behaviour Trees class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/behaviourtrees/behaviourTrees.png)
 
+```mermaid
+classDiagram
+class BehaviourGraph
+class Node
+class Connection
+
+class IStatusHandler
+class IActionHandler
+class IPerceptionHandler
+
+class BTNode
+class LeafNode
+class CompositeNode
+class DecoratorNode
+
+class SerialCompositeNode
+
+<<Abstract>> BehaviourGraph
+<<Abstract>> Node
+<<Abstract>> Connection
+
+<<Interface>> IStatusHandler
+<<Interface>> IActionHandler
+<<Interface>> IPerceptionHandler
+
+
+<<Abstract>> BTNode
+<<Abstract>> LeafNode
+<<Abstract>> CompositeNode
+<<Abstract>> DecoratorNode
+
+<<Abstract>> SerialCompositeNode
+
+Node <|-- BTNode
+BehaviourGraph <|-- BehaviourTree
+IStatusHandler <|.. BTNode
+BTNode --* BehaviourTree
+BTNode <|-- DecoratorNode
+BTNode <|-- CompositeNode
+BTNode <|-- LeafNode
+
+LeafNode <|-- ActionBTNode
+LeafNode <|-- PerceptionBTNode
+ActionBTNode ..|> IActionHandler
+PerceptionBTNode ..|> IPerceptionHandler
+
+DecoratorNode <|-- ConditionDecoratorNode
+DecoratorNode <|-- InverterNode
+DecoratorNode <|-- SuccederNode
+DecoratorNode <|-- LoopUntilNode
+DecoratorNode <|-- IteratorNode
+
+ConditionDecoratorNode ..|> IPerceptionHandler
+
+CompositeNode <|-- ParallelCompositeNode
+CompositeNode <|-- SerialCompositeNode
+SerialCompositeNode <|-- SequencerNode
+SerialCompositeNode <|-- SelectorNode
+
+DecoratorNode o-- BTNode
+CompositeNode o-- BTNode
+BTConnection --|> Connection
+BehaviourTree --> BTConnection
+```
 ### Clases
 
  | Nombre | Desc |
@@ -59,7 +173,35 @@
 `ParallelCompositeNode` | Tipo de nodo compuesto que ejecuta todos los nodos hijos en cada iteración. Cuando uno de los hijos devuelve el valor objetivo (por defecto `Success`) detiene todas las ejecuciones de los hijos y devuelve ese valor. Si todas han terminado con el valor opuesto (por defecto `Failure`), devuelve `Failure`. Si no, devuelve `Running`.
 
 ## State Machines
-![State Machines class diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/statemachines/statemachines.png)
+
+```mermaid
+classDiagram
+
+class Node
+class Connection
+class BehaviourGraph
+class IStatusHandler
+class IPerceptionHandler
+class IActionHandler
+
+<<Abstract>> Node
+<<Abstract>> Connection
+<<Abstract>> BehaviourGraph
+<<Interface>> IStatusHandler
+<<Interface>> IPerceptionHandler
+<<Interface>> IActionHandler
+
+BehaviourGraph <|-- FSM
+Node <|-- State
+IActionHandler <|.. State
+IStatusHandler <|.. State
+State --* FSM
+State *--* Transition
+FSM <|-- StackFSM
+Connection <|-- Transition
+Transition <|-- MealyTransition
+IPerceptionHandler <|.. Transition
+```
 
 ### Clases
 
@@ -72,8 +214,72 @@
  `MealyTransition` | Hereda de `Transition` y añade un delegado de tipo `Action` que se ejecutará cuando se cumpla la percepción.
 
 ## UtilitySystems
-![UtilitySystemsclass diagram](https://github.com/Alex-GameDev/behaviour-api/blob/main/out/Documentation/uml/utilitysystems/UtilitySystems.png)
 
+```mermaid
+
+classDiagram
+class BehaviourGraph
+class Node
+class Connection
+
+class IStatusHandler
+class IActionHandler
+
+class IUtilityHandler
+class UtilityNode
+class UtilitySelectableNode
+class Factor
+class FusionFactor
+class UtilityFunction
+
+<<Abstract>> BehaviourGraph
+<<Abstract>> Node
+<<Abstract>> Connection
+
+<<Interface>> IStatusHandler
+<<Interface>> IActionHandler
+
+<<Interface>> IUtilityHandler
+<<Abstract>> UtilityNode
+<<Abstract>> UtilitySelectableNode
+<<Abstract>> Factor
+<<Abstract>> FusionFactor
+<<Abstract>> UtilityFunction
+
+Node <|-- UtilityNode
+Connection <|-- UtilityConnection
+ UtilitySystem --> UtilityConnection
+BehaviourGraph <|-- UtilitySystem
+IUtilityHandler <|.. UtilityNode
+UtilityNode <|-- UtilitySelectableNode
+IStatusHandler <|.. UtilitySelectableNode
+
+UtilitySelectableNode <|-- UtilityBucket
+UtilityBucket *-- UtilitySelectableNode
+
+UtilitySelectableNode <|-- UtilityAction
+UtilitySelectableNode --* UtilitySystem
+UtilityAction *-- Factor
+
+UtilityAction ..|> IActionHandler
+UtilityNode <|-- Factor
+
+Factor <|-- VariableFactor
+Factor <|-- FusionFactor
+Factor <|-- FunctionFactor
+FusionFactor <|-- MaxFusionFactor
+FusionFactor <|-- MinFusionFactor
+FusionFactor <|-- WeightedFusionFactor
+UtilityFunction <|-- CustomFunction
+UtilityFunction <|-- LinearFunction
+UtilityFunction <|-- PointedFunction
+
+FunctionFactor o-- UtilityFunction
+
+Factor --* FusionFactor
+Factor --o FunctionFactor
+
+```
 ### Interfaces
  |Nombre | Desc |
  :--- | :---
