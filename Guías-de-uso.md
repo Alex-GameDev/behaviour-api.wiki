@@ -148,7 +148,7 @@ La forma de salir de un grafo es **hacer que su ejecución termine, haciendo que
 
 Cuando la FSM alcance el estado "exit", cambiará su estado a `Success`. El nodo del árbol que contiene la FSM también cambiará su estado a Success, continuando la ejecución.
 
-> Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución, ya que cambian su estado.
+> Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución, ya que cambian su estado al estado del nodo raíz.
 
 > También se puede salir del subgrafo interrumpiendo la ejecución del nodo que lo contiene desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
 
