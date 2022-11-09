@@ -2,7 +2,7 @@
 
 Son **grafos** formados por **nodos** y **conexiones** de distintos tipos, que permiten definir su funcionalidad. 
 
-Los grafos de comportamiento tienen un "estado de ejecución" definido en la propiedad `Status`, que es un tipo enumerado. Puede tomar cuatro valores distintos:
+Los grafos de comportamiento tienen un "estado de ejecución" definido en la propiedad `Status`, que es un tipo enumerado. Puede tomar los sigueintes valores:
 
 - `Status.None` : No está ejecutándose o la ejecución ha terminado con Stop().
 - `Status.Running` : La ejecución está en proceso.
@@ -103,7 +103,7 @@ Para crear nodos elegibles, los sistemas de utilidad tienen varios métodos depe
     utilitySystem.CreateUtilityAction("action", factor, action);
 
     // Crear grupos de elementos de utilidad
-    utilitySystem.CreateUtilityBucket<UtilityBucket>("bucket", listOfElements, threshold, inertia, bucketThreshold);
+    utilitySystem.CreateUtilityBucket("bucket", listOfElements, threshold, inertia, bucketThreshold);
 
 Lo mismo ocurre con los nodos de tipo factor:
 
