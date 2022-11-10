@@ -10,3 +10,10 @@ La librería se compone de un módulo principal y distintos módulos independien
 * Máquinas de estados - `behaviourAPI.StateMachines`.
 * Sistemas de utilidad. - `behaviourAPI.UtilitySystems`.
 
+## Cambios
+
+- Posibilidad de crear tipos de nodos: Decoradores, composites, factores.
+- Posibilidad de crear 
+- 
+
+
