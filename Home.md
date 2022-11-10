@@ -21,9 +21,13 @@ La librería se compone de un módulo principal y distintos módulos independien
 - Se incluye un tipo de percepción "FinishExecutionPerception" que comprueba el estado interno de un nodo y se activa cuando éste es Success, Failure o ambos.
 - Se incluyen un tipo de acción "EnterGraphAction" para entrar en un subsistema.
 - Se incluye un tipo de acción "ExitGraphAction" para finalizar la ejecución de un sistema y salir al sistema padre.
+- Control de errores al crear los sistemas (evitar bucles o conexiones repetidas) y al ejecutarlos (entrar en un sistema que ya se está ejecutando, ejecutar un estado sin acción, un decorador sin nodo hijo, etc.).
+
 - Máquina de estados de pila.
 - Las transiciones de una FSM comprueban una percepción y pueden realizar una acción cuando se activan.
+
 - Los árboles de comportamiento siempre se ejecutan desde el nodo raíz a los nodos hoja, y el camino que sigue la ejecución depende del estado interno de los nodos.
+
 - Se pueden crear grupos de acciones de utilidad (Buckets). Los grupos pueden tener a la vez subgrupos.
 - Los sistemas de utilidad y grupos de acciones tienen un umbral de utilidad. Si no se supera por ninguna acción, se ejecutará la acción por defecto, que será la primera de la lista si no se cambia.
 
