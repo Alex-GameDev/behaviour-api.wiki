@@ -12,8 +12,20 @@ La librería se compone de un módulo principal y distintos módulos independien
 
 ## Cambios
 
-- Posibilidad de crear tipos de nodos: Decoradores, composites, factores.
-- Posibilidad de crear 
-- 
+- Los sistemas de comportamiento funcionan como grafos formados por nodos y conexiones.
+- Los sistemas de comportamiento y los nodos mantienen un estado interno (Status).
+- Los sistemas de comportamiento y los nodos tienen tres métodos de ejecución (Start, Update, Stop), para iniciarse, actualizarse y pararse respectivamente. El estado interno puede cambiar en estos métodos.
+- Posibilidad de crear nuevos tipos de nodos: Decoradores, composites, estados, factores, etc.
+- Posibilidad de crear nuevos tipos de sistemas de comportamiento.
+- Posibilidad de crear nuevos tipos de acciones.
+- Se incluye un tipo de percepción "FinishExecutionPerception" que comprueba el estado interno de un nodo y se activa cuando éste es Success, Failure o ambos.
+- Se incluyen un tipo de acción "EnterGraphAction" para entrar en un subsistema.
+- Se incluye un tipo de acción "ExitGraphAction" para finalizar la ejecución de un sistema y salir al sistema padre.
+- Máquina de estados de pila.
+- Las transiciones de una FSM comprueban una percepción y pueden realizar una acción cuando se activan.
+- Los árboles de comportamiento siempre se ejecutan desde el nodo raíz a los nodos hoja, y el camino que sigue la ejecución depende del estado interno de los nodos.
+- Se pueden crear grupos de acciones de utilidad (Buckets). Los grupos pueden tener a la vez subgrupos.
+- Los sistemas de utilidad y grupos de acciones tienen un umbral de utilidad. Si no se supera por ninguna acción, se ejecutará la acción por defecto, que será la primera de la lista si no se cambia.
+
 
 
