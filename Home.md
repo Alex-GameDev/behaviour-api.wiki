@@ -35,6 +35,7 @@ La librería se compone de un módulo principal y distintos módulos independien
 ### FSM
 - Máquina de estados de pila.
 - Las transiciones de una FSM comprueban una percepción y pueden realizar una acción cuando se activan.
+- Estados que pueden asignar probabilidad a sus transiciones.
 
 ### BT
 - Los árboles de comportamiento siempre se ejecutan desde el nodo raíz a los nodos hoja, y el camino que sigue la ejecución depende del estado interno de los nodos.
