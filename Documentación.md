@@ -152,9 +152,7 @@ BehaviourTree --> BTConnection
  `BehaviourTree `| Tipo de grafo que recorre un camino desde la raíz en cada iteración. Este camino dependerá de los propios nodos. La ejecución termina cuando el nodo raíz devuelva un valor `Status` distinto a `Running`.
 `BTNode `| Clase base de los nodos de un `BehaviourTree`. Solo tiene un nodo padre y el número de nodos hijos depende del tipo.
 `BTConnection` | Clase base de las conexiones de un `BehaviourTree`. Es igual que una conexión normal pero se usa por seguridad (no poder usar conexiones de otros tipos como Transiciones en árboles de comportamiento) y para poder crear subtipos de conexiones si es necesario. 
-`LeafBTNode` | Tipo de nodo que no tiene nodos hijos.
- `ActionBTNode` | Tipo de nodo hoja que ejecuta una acción y devuelve su valor `Status`. 
- `PerceptionBTNode` | Tipo de nodo hoja que ejecuta comprueba una percepción y transforman el valor booleano devuelto a `Status`. 
+`LeafBTNode` | Tipo de nodo que no tiene nodos hijos. Ejecuta una acción y devuelve su valor `Status`. 
 `DecoratorNode `| Tipo de nodo que tiene un único nodo hijo y devuelve su estado modificado.
  `SuccederNode` | Tipo de nodo decorador en el que si el valor devuelto es Failure, lo cambia por Success. 
  `InverterNode` | Tipo de nodo decorador en el que si el valor devuelto es Success lo cambia por Failure y viceversa. 
