@@ -111,9 +111,7 @@ class SerialCompositeNode
 <<Interface>> IActionHandler
 <<Interface>> IPerceptionHandler
 
-
 <<Abstract>> BTNode
-<<Abstract>> LeafNode
 <<Abstract>> CompositeNode
 <<Abstract>> DecoratorNode
 
@@ -127,10 +125,7 @@ BTNode <|-- DecoratorNode
 BTNode <|-- CompositeNode
 BTNode <|-- LeafNode
 
-LeafNode <|-- ActionBTNode
-LeafNode <|-- PerceptionBTNode
-ActionBTNode ..|> IActionHandler
-PerceptionBTNode ..|> IPerceptionHandler
+LeafNode ..|> IActionHandler
 
 DecoratorNode <|-- ConditionDecoratorNode
 DecoratorNode <|-- InverterNode
