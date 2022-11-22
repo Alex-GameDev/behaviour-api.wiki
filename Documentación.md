@@ -213,8 +213,6 @@ IActionHandler <|.. Transition
 IPerceptionHandler <|.. Transition
 ```
 
-### Clases
-
  | Nombre | Desc |
  :--- | :--- 
  `FSM`| Tipo de grafo que representa una máquina de estados. En cada iteración se ejecuta el nodo actual y se comprueban sus transiciones para cambiar de estado. 
@@ -226,7 +224,6 @@ IPerceptionHandler <|.. Transition
 ## UtilitySystems
 
 ```mermaid
-
 classDiagram
 class BehaviourGraph
 class Node
@@ -239,9 +236,6 @@ class IUtilityHandler
 class UtilityNode
 class UtilitySelectableNode
 class Factor
-class FusionFactor
-class UtilityFunction
-
 <<Abstract>> BehaviourGraph
 <<Abstract>> Node
 <<Abstract>> Connection
@@ -253,59 +247,58 @@ class UtilityFunction
 <<Abstract>> UtilityNode
 <<Abstract>> UtilitySelectableNode
 <<Abstract>> Factor
-<<Abstract>> FusionFactor
-<<Abstract>> UtilityFunction
 
 Node <|-- UtilityNode
 Connection <|-- UtilityConnection
- UtilitySystem --> UtilityConnection
 BehaviourGraph <|-- UtilitySystem
 IUtilityHandler <|.. UtilityNode
 UtilityNode <|-- UtilitySelectableNode
 IStatusHandler <|.. UtilitySelectableNode
 
 UtilitySelectableNode <|-- UtilityBucket
-UtilityBucket *-- UtilitySelectableNode
 
 UtilitySelectableNode <|-- UtilityAction
-UtilitySelectableNode --* UtilitySystem
-UtilityAction *-- Factor
 
 UtilityAction ..|> IActionHandler
 UtilityNode <|-- Factor
 
-Factor <|-- VariableFactor
+```
+
+|Nombre | Desc |
+ :--- | :---
+ `IUtilityHandler` | Obliga a implementar una propiedad "Utility" de tipo `float`. 
+ `UtilitySystem` | Tipo de grafo que selecciona un elemento de una lista según su valor de utilidad.
+ `UtilityNode` | Nodo base de los sistemas de utilidad.
+ `UtilityConnection` |
+ `UtilitySelectableNode` | Nodo que pueden ser seleccionados y ejecutados por un sistema de utilidad. 
+ `UtilityAction` | Nodo que calcula su utilidad con un `Factor` y ejecuta una acción.
+ `UtilityBucket` | Elige entre varios elementos hijos según su utilidad y si la utilidad de este elemento es mayor al umbral definido en `bucket.bucketThreshold` se ejecutará aunque otros elementos que vayan después tengan más utilidad. 
+ `Factor` | Permiten calcular la utilidad de los elementos en un sistema de utilidad. 
+
+### Factores
+
+```mermaid
+classDiagram
+class Factor
+class FusionFactor
+class VariableFactor
+class FunctionFactor
+<<Abstract>> Factor
+<<Abstract>> FusionFactor
+<<Abstract>> FunctionFactor
+
 Factor <|-- FusionFactor
+Factor <|-- VariableFactor
 Factor <|-- FunctionFactor
 FusionFactor <|-- MaxFusionFactor
 FusionFactor <|-- MinFusionFactor
 FusionFactor <|-- WeightedFusionFactor
-UtilityFunction <|-- CustomFunction
-UtilityFunction <|-- LinearFunction
-UtilityFunction <|-- PointedFunction
-
-FunctionFactor o-- UtilityFunction
-
-Factor --* FusionFactor
-Factor --o FunctionFactor
-
+FunctionFactor<|-- CustomFunctionFactor
+FunctionFactor<|-- PointedFunctionFactor
+FunctionFactor<|-- LinearFunctionFactor
 ```
-### Interfaces
- |Nombre | Desc |
- :--- | :---
- `IUtilityHandler` | Obliga a implementar una propiedad "Utility" de tipo `float`. 
-
-### Clases
-
 |Nombre | Desc |
  :--- | :---
-`UtilitySystem` | Tipo de grafo que selecciona un elemento de una lista según su valor de utilidad.
-`UtilityNode` | Nodo base de los sistemas de utilidad.
-`UtilityConnection` |
-`UtilitySelectableNode` | Nodo que pueden ser seleccionados y ejecutados por un sistema de utilidad. 
-`UtilityAction` | Nodo que calcula su utilidad con un `Factor` y ejecuta una acción.
- `UtilityBucket` | Elige entre varios elementos hijos según su utilidad y si la utilidad de este elemento es mayor al umbral definido en `bucket.bucketThreshold` se ejecutará aunque otros elementos que vayan después tengan más utilidad. 
- `Factor` | Permiten calcular la utilidad de los elementos en un sistema de utilidad. 
  `Variablefactor` | Calcula la utilidad en base a un delegado de tipo `Func<float>`. Normaliza el valor devuelto por el delegado entre 0 y 1 usando sus valores `min` y `max`.
  `FunctionFactor` | Modifica el valor de un factor usando una función de utilidad (`UtilityFunction`). Las funciones de utilidad son clases que definen un método `Evaluate` que recibe un parámetro `float` y retornan otro `float`.
 `UtilityFunction` | Clase con un método "Evaluate" que transforma un valor de utilidad (x) en otro (y).
