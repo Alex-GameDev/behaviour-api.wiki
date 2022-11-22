@@ -25,28 +25,52 @@ BehaviourSystem <|-- BehaviourGraph
 
 BehaviourSystem ..|> IStatusHandler
 ```
-## Acciones y percepciones
+
+ |Nombre | Desc |
+ :--- | :---
+ `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) 
+`Status` | Representa el estado de ejecución de un nodo o grafo. Sus valores son `None`, `Running`, `Success`, `Failure` y `Error`.
+`BehaviourSystem` | Clase base de los sistemas de comportamiento.
+ `BehaviourGraph` | Sistema de comportamiento representado por un grafo. Contiene la lista de nodos y conexiones.
+ `GraphElement` | Clase base de todos los elementos de un grafo.
+ `Node` | Clase base de todos los nodos. Tiene conexiones de entrada y de salida.
+ `Connection` | Clase base de todas las conexiones. Tiene un nodo inicial y un nodo final.
+
+### Acciones
 ```mermaid
 classDiagram
 
 class IActionHandler
-class IPerceptionHandler
-
 class Action
-class Perception
-class CompoundPerception
 
 <<Interface>> IActionHandler
-<<Interface>> IPerceptionHandler
-
-<<Abstract>> Perception
-<<Abstract>> CompoundPerception
 <<Abstract>> Action
 
 IActionHandler --> Action
 Action <|-- EnterGraphAction
 Action <|-- ExitGraphAction
 Action <|-- FunctionalAction
+```
+ |Nombre | Desc |
+ :--- | :---
+ `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`.
+ `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
+ `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
+ `EnterSystemAction` | Acción que ejecuta un subsistema de comportamiento.
+ `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` dado.
+
+
+### Percepciones
+```mermaid
+classDiagram
+
+class IPerceptionHandler
+class Perception
+class CompoundPerception
+
+<<Abstract>> Perception
+<<Abstract>> CompoundPerception
+<<Interface>> IPerceptionHandler
 
 IPerceptionHandler --> Perception
 Perception <|-- ConditionPerception
@@ -57,119 +81,107 @@ Perception <|-- TimerPerception
 Perception <|-- FinishExecutionPerception
 
 ```
-
-### Interfaces
-
  |Nombre | Desc |
  :--- | :---
- `IStatusHandler` | Obliga a implementar una propiedad "Status" de tipo `Status` y métodos para ejecutarse a lo largo del tiempo (`Start`, `Update`, `Stop`) 
- `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`.
  `IPerceptionHandler` | Obliga a implementar una propiedad de tipo `Perception`.
-
-### Enums
-|Nombre | Desc |
- :--- | :---
-`Status` | Representa el estado de ejecución de un nodo o grafo. Sus valores son `None`, `Running`, `Success`, `Failure` y `Error`.
-
-### Clases
-|Nombre | Desc |
- :--- | :---
- `BehaviourSystem` | Clase base de los sistemas de comportamiento.
- `BehaviourGraph` | Sistema de comportamiento representado por un grafo. Contiene la lista de nodos y conexiones.
- `GraphElement` | Clase base de todos los elementos de un grafo.
- `Node` | Clase base de todos los nodos. Tiene conexiones de entrada y de salida.
- `Connection` | Clase base de todas las conexiones. Tiene un nodo inicial y un nodo final.
- `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
- `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
- `EnterSystemAction` | Acción que ejecuta un subsistema de comportamiento.
- `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` dado.
- `Perception` | Clase base para las percepciones. Representa una percepción que puede comprobar un agente.
+  `Perception` | Clase base para las percepciones. Representa una percepción que puede comprobar un agente.
  `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func\<bool\>.
  `ExecutionStatusPerception` | Percepción que comprueba el valor `Status` de un elemento que implemente `IStatusHander`. Puede usarse para comprobar si un nodo está en ejecución, crear transiciones en una FSM para salir de un estado que ha terminado, salir de subgrafos, etc.
  `CompoundPerception` | Percepción compuesta por varias percepciones. Devuelve false si no tiene percepciones.
  `AndPerception` | Percepcion compuesta que devuelve true solo si todas sus percepciones devuelven true.
  `OrPerception` | Percepcion compuesta que devuelve true si alguna de sus percepciones devuelve true.
 
-## Behaviour Trees
+## Árboles de comportamiento
 
 ```mermaid
 classDiagram
+
+class IActionHandler
 class BehaviourGraph
 class Node
 class Connection
-
-class IStatusHandler
-class IActionHandler
-class IPerceptionHandler
 
 class BTNode
 class LeafNode
 class CompositeNode
 class DecoratorNode
 
-class SerialCompositeNode
-
+<<Interface>> IActionHandler
 <<Abstract>> BehaviourGraph
 <<Abstract>> Node
 <<Abstract>> Connection
-
-<<Interface>> IStatusHandler
-<<Interface>> IActionHandler
-<<Interface>> IPerceptionHandler
 
 <<Abstract>> BTNode
 <<Abstract>> CompositeNode
 <<Abstract>> DecoratorNode
 
-<<Abstract>> SerialCompositeNode
-
-Node <|-- BTNode
 BehaviourGraph <|-- BehaviourTree
-IStatusHandler <|.. BTNode
-BTNode --* BehaviourTree
+Connection <|-- BTConnection
+Node <|-- BTNode
+IActionHandler <|.. LeafNode
 BTNode <|-- DecoratorNode
 BTNode <|-- CompositeNode
 BTNode <|-- LeafNode
 
-LeafNode ..|> IActionHandler
-
-DecoratorNode <|-- ConditionDecoratorNode
-DecoratorNode <|-- InverterNode
-DecoratorNode <|-- SuccederNode
-DecoratorNode <|-- LoopUntilNode
-DecoratorNode <|-- IteratorNode
-
-ConditionDecoratorNode ..|> IPerceptionHandler
-
-CompositeNode <|-- ParallelCompositeNode
-CompositeNode <|-- SerialCompositeNode
-SerialCompositeNode <|-- SequencerNode
-SerialCompositeNode <|-- SelectorNode
-
-DecoratorNode o-- BTNode
-CompositeNode o-- BTNode
-BTConnection --|> Connection
-BehaviourTree --> BTConnection
 ```
-### Clases
-
- | Nombre | Desc |
+| Nombre | Desc |
  :--- | :--- 
  `BehaviourTree `| Tipo de grafo que recorre un camino desde la raíz en cada iteración. Este camino dependerá de los propios nodos. La ejecución termina cuando el nodo raíz devuelva un valor `Status` distinto a `Running`.
 `BTNode `| Clase base de los nodos de un `BehaviourTree`. Solo tiene un nodo padre y el número de nodos hijos depende del tipo.
 `BTConnection` | Clase base de las conexiones de un `BehaviourTree`. Es igual que una conexión normal pero se usa por seguridad (no poder usar conexiones de otros tipos como Transiciones en árboles de comportamiento) y para poder crear subtipos de conexiones si es necesario. 
 `LeafBTNode` | Tipo de nodo que no tiene nodos hijos. Ejecuta una acción y devuelve su valor `Status`. 
 `DecoratorNode `| Tipo de nodo que tiene un único nodo hijo y devuelve su estado modificado.
- `SuccederNode` | Tipo de nodo decorador en el que si el valor devuelto es Failure, lo cambia por Success. 
+`CompositeNode` | Tipo de nodo con varios nodos hijos. Puede ejecutar sus hijos en el mismo orden siempre o en un orden aleatorio cada vez.
+
+### Decoradores
+
+```mermaid
+classDiagram
+class DecoratorNode
+<<Abstract>> DecoratorNode
+
+DecoratorNode <|-- InverterNode
+DecoratorNode <|-- SuccederNode
+DecoratorNode <|-- LoopUntilNode
+DecoratorNode <|-- IteratorNode
+DecoratorNode <|-- ConditionDecoratorNode
+DecoratorNode <|-- SwitchDecoratorNode
+IPerceptionHandler <|.. ConditionDecoratorNode
+IPerceptionHandler <|.. SwitchDecoratorNode
+```
+| Nombre | Desc |
+ :--- | :--- 
+`SuccederNode` | Tipo de nodo decorador en el que si el valor devuelto es Failure, lo cambia por Success. 
  `InverterNode` | Tipo de nodo decorador en el que si el valor devuelto es Success lo cambia por Failure y viceversa. 
-`ConditionalNode` | Tipo de nodo decorador que comprueba una condición (`Percepción`) y si se cumple, ejecuta el nodo hijo y devuelve su valor. Si no se cumple devuelve `Running`. Cada vez que la condición pasa de falso a verdadero inicia el nodo, y cuando pasa de verdadero a falso lo para.
+`SwitchDecoratorNode` | Tipo de nodo decorador que comprueba una condición (`Percepción`) y si se cumple, ejecuta el nodo hijo y devuelve su valor. Si no se cumple devuelve `Running`. Cada vez que la condición pasa de falso a verdadero inicia el nodo, y cuando pasa de verdadero a falso lo para.
  `LoopUntilNode` | Tipo de nodo decorador en el que si el valor devuelto es distinto del valor deseado, devuelve `Running` y reinicia el nodo hijo hasta un número máximo de iteraciones. Por defecto el valor deseado es `Success` y el número de iteraciones máximo es infinito (-1).
  `Iterator` | Si recibe un valor `Success` o `Failure`, devuelve `Running` e incrementa el contador hasta el número de iteraciones definido.
-`CompositeNode` | Tipo de nodo con varios nodos hijos. Puede ejecutar sus hijos en el mismo orden siempre o en un orden aleatorio cada vez.
+
+### Compuestos
+
+```mermaid
+classDiagram
+
+class CompositeNode
+class SerialCompositeNode
+
+<<Abstract>> CompositeNode
+<<Abstract>> SerialCompositeNode
+
+CompositeNode <|-- ParallelCompositeNode
+CompositeNode <|-- SerialCompositeNode
+SerialCompositeNode <|-- SequencerNode
+SerialCompositeNode <|-- SelectorNode
+```
+
+| Nombre | Desc |
+ :--- | :--- 
 `SerialCompositeNode` | Tipo de nodo compuesto que solo ejecuta uno de sus nodos hijos en cada iteración.
 `SequencerNode` | Tipo de nodo compuesto que ejecuta sus hijos uno a uno hasta que alguno devuelve `Failure`. Sólo devuelve `Success` si todos devuelven Success.
 `SelectorNode` | Tipo de nodo compuesto que ejecuta sus hijos uno a uno hasta que alguno devuelve `Success`. Sólo devuelve `Failure` si todos devuelven `Failure`.
 `ParallelCompositeNode` | Tipo de nodo compuesto que ejecuta todos los nodos hijos en cada iteración. Cuando uno de los hijos devuelve el valor objetivo (por defecto `Success`) detiene todas las ejecuciones de los hijos y devuelve ese valor. Si todas han terminado con el valor opuesto (por defecto `Failure`), devuelve `Failure`. Si no, devuelve `Running`.
+### Clases
+
 
 ## State Machines
 
@@ -194,11 +206,10 @@ BehaviourGraph <|-- FSM
 Node <|-- State
 IActionHandler <|.. State
 IStatusHandler <|.. State
-State --* FSM
-State *--* Transition
+State <|-- ProbabilisticState
 FSM <|-- StackFSM
 Connection <|-- Transition
-Transition <|-- MealyTransition
+IActionHandler <|.. Transition
 IPerceptionHandler <|.. Transition
 ```
 
@@ -209,8 +220,8 @@ IPerceptionHandler <|.. Transition
  `FSM`| Tipo de grafo que representa una máquina de estados. En cada iteración se ejecuta el nodo actual y se comprueban sus transiciones para cambiar de estado. 
  `StackFSM` | Subtipo de FSM que permite volver al estado anterior en una transición, almacenando los estados visitados en una pila. 
  `State` | Nodo base de las máquinas de estados. Puede tener muchas conexiones de entrada y de salida. Ejecuta una acción.
- `Transition` | Tipo de conexión en una máquina de estados. Comprueba una percepción y si se cumple cambia el estado de la FSM.
- `MealyTransition` | Hereda de `Transition` y añade un delegado de tipo `Action` que se ejecutará cuando se cumpla la percepción.
+ `Transition` | Tipo de conexión en una máquina de estados. Comprueba una percepción y si se cumple cambia el estado de la FSM, y ejecuta una acción si la tiene.
+ `ProbabilisticState` | Tipo de estado que puede asignar probabilidades a sus transiciones. Cada iteración, después de comprobar las transiciones sin probabilidad, selecciona una transición de las que tienen asignada probabilidad, la activa si no tiene ninguna percepción asignada y si no, comprueba la percepción y la activa si se cumple.  
 
 ## UtilitySystems
 
