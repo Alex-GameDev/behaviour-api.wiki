@@ -1,14 +1,25 @@
 # Diagramas de clases
 ## Core
-
 ```mermaid
 classDiagram
-
+class IStatusHandler
 class Node
 class GraphElement
 class Connection
+class BehaviourSystem
 class BehaviourGraph
 class Status
+
+<<Abstract>> Node
+<<Abstract>> GraphElement
+<<Abstract>> Connection
+<<Abstract>> BehaviourSystem
+<<Abstract>> BehaviourGraph
+<<Enumeration>> Status
+
+```
+```mermaid
+classDiagram
 
 class Perception
 class CompoundPerception
@@ -16,32 +27,22 @@ class Action
 
 class IActionHandler
 class IPerceptionHandler
-class IStatusHandler
 
-<<Abstract>> Node
-<<Abstract>> GraphElement
-<<Abstract>> Connection
-<<Abstract>> BehaviourGraph
-<<Enumeration>> Status
+<<Interface>> IStatusHandler
 <<Interface>> IActionHandler
 <<Interface>> IPerceptionHandler
-<<Interface>> IStatusHandler
+
 <<Abstract>> Perception
 <<Abstract>> CompoundPerception
 <<Abstract>> Action
 
-Node --|> GraphElement
-GraphElement <|-- Connection
-Node o--* Connection
-BehaviourGraph ..|> IStatusHandler
-Node --* BehaviourGraph
-Connection --* BehaviourGraph
-IStatusHandler --> Status
-ISubgraphHandler --> BehaviourGraph
+
+
 IActionHandler --> Action
-Action --> Status
 Action <|-- EnterGraphAction
 Action <|-- ExitGraphAction
+Action <|-- FunctionalAction
+
 IPerceptionHandler --> Perception
 Perception <|-- ConditionPerception
 Perception <|-- CompoundPerception
@@ -49,8 +50,7 @@ CompoundPerception <|-- AndPerception
 CompoundPerception <|-- OrPerception
 Perception <|-- TimerPerception
 Perception <|-- FinishExecutionPerception
-FinishExecutionPerception --> IStatusHandler
-Action <|-- FunctionalAction
+
 ```
 
 ### Interfaces
@@ -69,17 +69,18 @@ Action <|-- FunctionalAction
 ### Clases
 |Nombre | Desc |
  :--- | :---
- `BehaviourGraph` | Clase base de los grafos de comportamiento. Contiene la lista de nodos y conexiones.
+ `BehaviourSystem` | Clase base de los sistemas de comportamiento.
+ `BehaviourGraph` | Sistema de comportamiento representado por un grafo. Contiene la lista de nodos y conexiones.
  `GraphElement` | Clase base de todos los elementos de un grafo.
  `Node` | Clase base de todos los nodos. Tiene conexiones de entrada y de salida.
  `Connection` | Clase base de todas las conexiones. Tiene un nodo inicial y un nodo final.
  `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
  `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
- `EnterGraphAction` | Acción que ejecuta un grafo.
- `ExitGraphAction` | Acción que finaliza la ejecución de un grafo con un valor `Status` dado.
- `Perception` | Clase base para las percepciones. Representa una percepción que puede realizar un agente.
+ `EnterSystemAction` | Acción que ejecuta un subsistema de comportamiento.
+ `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` dado.
+ `Perception` | Clase base para las percepciones. Representa una percepción que puede comprobar un agente.
  `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func\<bool\>.
- `FinishExecutionPerception` | Percepción que comprueba cuando un elemento ha terminado su ejecución, leyendo el valor `Status` de un elemento. Puede activarse cuando `Status == Success`, cuando `Status == Failure` o ambas. Puede usarse para crear transiciones en una FSM que se ejecuten cuando el estado origen termine su ejecución, para salir de subgrafos, etc.
+ `ExecutionStatusPerception` | Percepción que comprueba el valor `Status` de un elemento que implemente `IStatusHander`. Puede usarse para comprobar si un nodo está en ejecución, crear transiciones en una FSM para salir de un estado que ha terminado, salir de subgrafos, etc.
  `CompoundPerception` | Percepción compuesta por varias percepciones. Devuelve false si no tiene percepciones.
  `AndPerception` | Percepcion compuesta que devuelve true solo si todas sus percepciones devuelven true.
  `OrPerception` | Percepcion compuesta que devuelve true si alguna de sus percepciones devuelve true.
