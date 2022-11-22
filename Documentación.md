@@ -1,5 +1,6 @@
 # Diagramas de clases
 ## Core
+
 ```mermaid
 classDiagram
 class IStatusHandler
@@ -17,26 +18,30 @@ class Status
 <<Abstract>> BehaviourGraph
 <<Enumeration>> Status
 
+GraphElement <|-- Node
+GraphElement <|-- Connection
+
+BehaviourSystem <|-- BehaviourGraph
+
+BehaviourSystem ..|> IStatusHandler
 ```
+## Acciones y percepciones
 ```mermaid
 classDiagram
-
-class Perception
-class CompoundPerception
-class Action
 
 class IActionHandler
 class IPerceptionHandler
 
-<<Interface>> IStatusHandler
+class Action
+class Perception
+class CompoundPerception
+
 <<Interface>> IActionHandler
 <<Interface>> IPerceptionHandler
 
 <<Abstract>> Perception
 <<Abstract>> CompoundPerception
 <<Abstract>> Action
-
-
 
 IActionHandler --> Action
 Action <|-- EnterGraphAction
