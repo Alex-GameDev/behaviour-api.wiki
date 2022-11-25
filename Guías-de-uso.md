@@ -1,10 +1,15 @@
 # Como funcionan los grafos de comportamiento
 
-Son **grafos** formados por **nodos** y **conexiones** de distintos tipos, que permiten definir su funcionalidad. 
+Los grafos de comportamiento están formados por **nodos** de distintos tipos conectados entre sí, lo que permiten definir su funcionalidad. 
 
-Los grafos de comportamiento tienen un "estado de ejecución" definido en la propiedad `Status`, que es un tipo enumerado. Puede tomar los sigueintes valores:
+Las conexiones entre nodos son unidireccionales, y para definirlas cada nodo tiene dos listas de nodos: **padres**(`parents`) e **hijos**(`children`), que representan las conexiones hacia y desde el nodo. 
 
-- `Status.None` : No está ejecutándose o la ejecución ha terminado con Stop().
+Estas listas podrán tener hasta un elemento, varios elementos o ninguno, según las conexiones que permita cada tipo de nodo. 
+> Por ejemplo, un nodo de tipo Decorador solo puede tener un nodo hijo, un nodo de tipo compuesto puede tener varias y un nodo hoja ninguna.
+
+Los grafos de comportamiento tienen un "estado de ejecución" definido en la propiedad `Status`, que es un tipo enumerado que toma los siguientes valores:
+
+- `Status.None` : No está ejecutándose.
 - `Status.Running` : La ejecución está en proceso.
 - `Status.Success` : La ejecución ha terminado con éxito.
 - `Status.Failure` : La ejecución ha terminado con fallo.
@@ -35,7 +40,7 @@ Para poder crear e inicializar los nodos en una sola línea, los métodos (_sett
     IteratorNode iterator = tree.CreateDecoratorNode<IteratorNode>("Iter");
     iterator.Iterations = 5;
 
-> (!) Los nombres de los nodos deben ser únicos dentro de un mismo sistema, al igual que los nombres de las transiciones dentro de un FSM.
+> (!) Los nombres de los nodos deben ser únicos dentro de un mismo sistema.
 
 ## Crear árboles de comportamiento
 
@@ -48,9 +53,9 @@ Estos a su vez pueden ser de tres tipos, según el número de nodos hijos que pu
 
 - Hoja (`LeafNode`): No pueden tener nodos hijos. Puede contener una acción o una percepción.   
 - Decorador (`DecoratorNode`): Tienen un único hijo.    
-- Compuestos (`CompositeNode`): Tienen varios hijos. Se añade un parámetro booleano al constructor para indicar si el orden es aleatorio.
+- Compuestos (`CompositeNode`): Tienen varios hijos. Se añade un parámetro booleano al constructor para indicar si el orden de ejecución es aleatorio.
     
-Según el tipo del nodo que queramos crear, debemos pasar los nodos hijos correspondientes.
+Según el tipo del nodo que queramos crear, debemos pasar los nodos hijos correspondientes en el método para crearlo.
     
     // Nodos hoja
     var actionNode = tree.CreateActionBTNode("Action", action);
@@ -73,16 +78,15 @@ Para crear un objeto `FSM`:
 
     FSM fsm = new FSM();
 
-El tipo de nodo que maneja un árbol de comportamiento es `State`.
+Las FSM tienen dos tipos de nodos: Estados(`State`) y transiciones(`Transition`)
 
-Para crear un estado de una máquina de estados debemos pasar un nombre y una acción:
+Para crear un estado debemos pasar un nombre y una acción:
 
     State State = fsm.CreateState("Action", action); 
 
-A diferencia de los otros sistemas de la API, en las máquinas de estados debemos crear las conexiones de forma explicita. Las conexiones entre estados se implementan con la clase `Transition` y contienen una variable de la clase `Perception`. Para crear una transición en una FSM debemos definir un nombre, los estados origen y destino y la percepción que la activa.
+Para crear una transición debemos pasar un nombre, un estado origen, un estado destino, la percepción que la activa y la acción que realiza cuando se ejecuta. Si no se añade percepción la transición no se ejecutará.
 
-    Transition transition = fsm.CreateTranstion<Transition>("Transition", stateFrom, stateTo, perception);
-    Transition transition = fsm.CreateTranstion<MealyTransition>("Transition", stateFrom, stateTo, perception).SetOnPerformAction(() => ...);
+    Transition transition = fsm.CreateTranstion("Transition", stateFrom, stateTo, perception, action);
 
 ## Sistemas de utilidad
 
@@ -99,10 +103,10 @@ La clase base de los nodos en los sistemas de utilidad es `UtilityNode`, y conti
 
 Para crear nodos elegibles, los sistemas de utilidad tienen varios métodos dependiendo del tipo:
 
-    // Crear elementos de utilidad
+    // Crear acción de utilidad
     utilitySystem.CreateUtilityAction("action", factor, action);
 
-    // Crear grupos de elementos de utilidad
+    // Crear grupos de acciones de utilidad
     utilitySystem.CreateUtilityBucket("bucket", listOfElements, threshold, inertia, bucketThreshold);
 
 Lo mismo ocurre con los nodos de tipo factor:
