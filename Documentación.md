@@ -5,23 +5,19 @@
 classDiagram
 class IStatusHandler
 class Node
-class GraphElement
-class Connection
 class BehaviourSystem
 class BehaviourGraph
 class Status
 
 <<Abstract>> Node
-<<Abstract>> GraphElement
-<<Abstract>> Connection
 <<Abstract>> BehaviourSystem
 <<Abstract>> BehaviourGraph
 <<Enumeration>> Status
 
-GraphElement <|-- Node
-GraphElement <|-- Connection
-
 BehaviourSystem <|-- BehaviourGraph
+Node --* BehaviourGraph
+Node *--* Node
+Status <-- IStatusHandler
 
 BehaviourSystem ..|> IStatusHandler
 ```
@@ -57,7 +53,7 @@ Action <|-- FunctionalAction
  `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
  `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
  `EnterSystemAction` | Acción que ejecuta un subsistema de comportamiento.
- `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` dado.
+ `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` determinado.
 
 
 ### Percepciones
@@ -98,8 +94,8 @@ classDiagram
 
 class IActionHandler
 class BehaviourGraph
+class IStatusHandler
 class Node
-class Connection
 
 class BTNode
 class LeafNode
@@ -107,20 +103,24 @@ class CompositeNode
 class DecoratorNode
 
 <<Interface>> IActionHandler
+<<Interface>> IStatusHandler
+
 <<Abstract>> BehaviourGraph
 <<Abstract>> Node
-<<Abstract>> Connection
 
 <<Abstract>> BTNode
 <<Abstract>> CompositeNode
 <<Abstract>> DecoratorNode
 
 BehaviourGraph <|-- BehaviourTree
-Connection <|-- BTConnection
 Node <|-- BTNode
+IStatusHandler <|.. BTNode
 IActionHandler <|.. LeafNode
+BehaviourTree *-- BTNode
 BTNode <|-- DecoratorNode
+BTNode --* DecoratorNode
 BTNode <|-- CompositeNode
+BTNode --* CompositeNode
 BTNode <|-- LeafNode
 
 ```
@@ -189,36 +189,38 @@ SerialCompositeNode <|-- SelectorNode
 classDiagram
 
 class Node
-class Connection
+class FSMNode
 class BehaviourGraph
 class IStatusHandler
 class IPerceptionHandler
 class IActionHandler
 
 <<Abstract>> Node
-<<Abstract>> Connection
+<<Abstract>> FSMNode
 <<Abstract>> BehaviourGraph
 <<Interface>> IStatusHandler
 <<Interface>> IPerceptionHandler
 <<Interface>> IActionHandler
 
 BehaviourGraph <|-- FSM
-Node <|-- State
-IActionHandler <|.. State
-IStatusHandler <|.. State
-State <|-- ProbabilisticState
-FSM <|-- StackFSM
-Connection <|-- Transition
-IActionHandler <|.. Transition
-IPerceptionHandler <|.. Transition
+Node <|-- FSMNode
+IActionHandler <|.. FSMNode
+State --|> IStatusHandler
+FSMNode <|-- State
+FSMNode <|-- Transition
+State *--* Transition
+
+FSM *-- State   
+Transition ..|> IPerceptionHandler
 ```
 
  | Nombre | Desc |
  :--- | :--- 
  `FSM`| Tipo de grafo que representa una máquina de estados. En cada iteración se ejecuta el nodo actual y se comprueban sus transiciones para cambiar de estado. 
  `StackFSM` | Subtipo de FSM que permite volver al estado anterior en una transición, almacenando los estados visitados en una pila. 
- `State` | Nodo base de las máquinas de estados. Puede tener muchas conexiones de entrada y de salida. Ejecuta una acción.
- `Transition` | Tipo de conexión en una máquina de estados. Comprueba una percepción y si se cumple cambia el estado de la FSM, y ejecuta una acción si la tiene.
+ `FSMNode` | Nodo base de las máquinas de estados.
+ `State` | Puede tener muchas conexiones de entrada y de salida. Ejecuta una acción.
+ `Transition` | Tipo de nodo que une dos estados (inicial y final). Comprueba una percepción y si se cumple cambia el estado de la FSM al estado final, y ejecuta una acción si la tiene.
  `ProbabilisticState` | Tipo de estado que puede asignar probabilidades a sus transiciones. Cada iteración, después de comprobar las transiciones sin probabilidad, selecciona una transición de las que tienen asignada probabilidad, la activa si no tiene ninguna percepción asignada y si no, comprueba la percepción y la activa si se cumple.  
 
 ## UtilitySystems
@@ -227,7 +229,6 @@ IPerceptionHandler <|.. Transition
 classDiagram
 class BehaviourGraph
 class Node
-class Connection
 
 class IStatusHandler
 class IActionHandler
@@ -238,7 +239,6 @@ class UtilitySelectableNode
 class Factor
 <<Abstract>> BehaviourGraph
 <<Abstract>> Node
-<<Abstract>> Connection
 
 <<Interface>> IStatusHandler
 <<Interface>> IActionHandler
@@ -249,7 +249,6 @@ class Factor
 <<Abstract>> Factor
 
 Node <|-- UtilityNode
-Connection <|-- UtilityConnection
 BehaviourGraph <|-- UtilitySystem
 IUtilityHandler <|.. UtilityNode
 UtilityNode <|-- UtilitySelectableNode
@@ -262,6 +261,9 @@ UtilitySelectableNode <|-- UtilityAction
 UtilityAction ..|> IActionHandler
 UtilityNode <|-- Factor
 
+UtilitySystem *-- UtilitySelectableNode
+UtilitySelectableNode --* UtilityBucket
+
 ```
 
 |Nombre | Desc |
@@ -269,7 +271,6 @@ UtilityNode <|-- Factor
  `IUtilityHandler` | Obliga a implementar una propiedad "Utility" de tipo `float`. 
  `UtilitySystem` | Tipo de grafo que selecciona un elemento de una lista según su valor de utilidad.
  `UtilityNode` | Nodo base de los sistemas de utilidad.
- `UtilityConnection` |
  `UtilitySelectableNode` | Nodo que pueden ser seleccionados y ejecutados por un sistema de utilidad. 
  `UtilityAction` | Nodo que calcula su utilidad con un `Factor` y ejecuta una acción.
  `UtilityBucket` | Elige entre varios elementos hijos según su utilidad y si la utilidad de este elemento es mayor al umbral definido en `bucket.bucketThreshold` se ejecutará aunque otros elementos que vayan después tengan más utilidad. 
@@ -290,6 +291,8 @@ class FunctionFactor
 Factor <|-- FusionFactor
 Factor <|-- VariableFactor
 Factor <|-- FunctionFactor
+Factor --* FunctionFactor
+Factor --* FusionFactor
 FusionFactor <|-- MaxFusionFactor
 FusionFactor <|-- MinFusionFactor
 FusionFactor <|-- WeightedFusionFactor
