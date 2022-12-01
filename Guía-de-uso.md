@@ -21,6 +21,8 @@ Al ejecutar un sistema de comportamiento, el flujo de ejecución es controlado p
 `Update`| Se llama cada iteración del bucle de ejecución. <br>Pueden cambiar su estado a `Success` o `Failure`.
 `Stop`| Se llama cuando la ejecución sale del elemento.<br> Pone su estado a `None`.
 
+> <!> **SALIR** de un nodo o grafo es diferente de **TERMINAR** su ejecución. **TERMINAR** implica que su estado pasa a *Success* o *Failure* tras ejecutar `Update`, mientras que **SALIR** implica que su estado pasa a *None* tras ejecutar `Stop`. En la mayoría de casos, terminar la ejecución de un elemento implica salir de él justo después.
+
 <br><br>
 
 
@@ -180,14 +182,27 @@ Un nodo puede contener un subgrafo si tiene una acción de tipo `EnterGraphActio
  
 ## Salir de los subgrafos
 
-La forma de salir de un grafo es **hacer que su ejecución termine, haciendo que su propiedad Status tenga un valor Success o Failure**. Para modificar este estado de un grafo se crean acciones de tipo `ExitGraphAction`. Siguiendo el ejemplo anterior, para salir de la FSM al BehaviourTree padre con un valor `Status == Success`:
+Para que el flujo de ejecución salga de un **subgrafo**, el nodo que lo contiene debe terminar su ejecución. Hay varios mecanismos para que esto ocurra:
 
-    ExitGraphAction exitAction = new ExitGraphAction(child, Status.Success);
-    State exitState = child.CreateState("exit", exitAction);
+### Interrumpir la ejecución de un nodo que contiene un subgrafo
 
-Cuando la FSM alcance el estado "exit", cambiará su estado a `Success`. El nodo del árbol que contiene la FSM también cambiará su estado a Success, continuando la ejecución.
+Existe la posibilidad de que el grafo que contiene el nodo con el subgrafo interrumpa la ejecución de el nodo y ejecute uno distinto.
 
-> Los árboles de comportamiento también salen automáticamente al grafo padre al finalizar su ejecución, ya que cambian su estado al estado del nodo raíz.
+- En los **árboles de comportamiento** esto no es posible, ya que no hay mecanismos para interrumpir la ejecución de un nodo, aunque sería posible implementarlo con un **decorador** o nodo **compuesto** personalizado.
+- En las **máquinas de estados** puede ocurrir al activarse una **transición** que salga del estado que contiene el **subgrafo** a otro estado cualquiera.
+- En los sistemas de utilidad ocurre cuando se elige una nueva mejor acción, siendo la anterior una acción que contenía un **subgrafo**.
 
-> También se puede salir del subgrafo interrumpiendo la ejecución del nodo que lo contiene desde el grafo padre, por ejemplo si una máquina de estados ejecuta una transición desde el nodo que contiene la submáquina a otro nodo cualquiera o si un sistema de utilidad cambia el elemento seleccionado.
+### Finalizar la ejecución del subgrafo
+
+Para hacer que un grafo finalice su ejecución, es necesario usar una acción de tipo `ExitSystemAction`. Para crearla se pasan como parámetros el grafo y el valor `Status` con el que va a a finalizar la ejecución.
+
+    ExitSystemAction exitAction = new ExitSystemAction(graph, targetStatus)
+
+> Al llamar al método `Start` de la acción, se ejecutará la instrucción `graph.Status = targetStatus`
+
+Si un **subgrafo** termina su ejecución, el nodo que lo contiene puede detectarlo para que el flujo de ejecución salga de él.
+
+- En los **árboles de comportamiento** esto ocurre de forma automática, ya que el estado del **nodo hoja** que contiene el **subgrafo** se actualiza con el estado del propio **subgrafo**, continuando la ejecución del árbol al siguiente nodo.
+- En **máquinas de estados** pueden crearse transiciones que detecten cuando la acción de un estado ha terminado, usando una percepción de tipo `ExecutionStatusPerception`.
+- En **sistemas de utilidad** esto no es posible, ya que el nodo que se ejecuta solo cambia en base a la **utilidad**.
 
