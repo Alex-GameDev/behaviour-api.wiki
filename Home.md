@@ -20,6 +20,7 @@ La librería se compone de un módulo principal y distintos módulos independien
 - Posibilidad de crear nuevos tipos de nodos: Decoradores, composites, estados, factores, etc.
 - Posibilidad de crear nuevos tipos de sistemas de comportamiento.
 - Control de errores al crear los sistemas (evitar bucles o conexiones repetidas) y al ejecutarlos (entrar en un sistema que ya se está ejecutando, ejecutar un estado sin acción, un decorador sin nodo hijo, etc.).
+- Sistema de eventos para comprobar cuando un nodo o sistema ha cambiado su estado interno.
 
 ### Acciones
 - Las acciones se crean a partir de la clase "Action" y pueden tener métodos que se ejecutan al iniciar y parar los nodos que la contienen y un método que devuelve un valor "Status" al actualizarse.
