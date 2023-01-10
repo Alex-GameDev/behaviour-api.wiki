@@ -36,39 +36,29 @@ BehaviourSystem ..|> IStatusHandler
 ```mermaid
 classDiagram
 
-class IActionHandler
 class Action
 
-<<Interface>> IActionHandler
 <<Abstract>> Action
 
-IActionHandler --> Action
-Action <|-- EnterGraphAction
-Action <|-- ExitGraphAction
+Action <|-- SubsystemAction
 Action <|-- FunctionalAction
 ```
  |Nombre | Desc |
  :--- | :---
- `IActionHandler` | Obliga a implementar una propiedad de tipo `Action`.
  `Action` | Clase base para las acciones. Representa una acción que puede realizar un agente.
  `FunctionalAction` | Acción que consiste en ejecutar un delegado de tipo Func\<Status\>.
  `EnterSystemAction` | Acción que ejecuta un subsistema de comportamiento.
- `ExiSystemAction` | Acción que finaliza la ejecución de un subsistema con un valor `Status` determinado.
-
 
 ### Percepciones
 ```mermaid
 classDiagram
 
-class IPerceptionHandler
 class Perception
 class CompoundPerception
 
 <<Abstract>> Perception
 <<Abstract>> CompoundPerception
-<<Interface>> IPerceptionHandler
 
-IPerceptionHandler --> Perception
 Perception <|-- ConditionPerception
 Perception <|-- CompoundPerception
 CompoundPerception <|-- AndPerception
@@ -79,7 +69,6 @@ Perception <|-- FinishExecutionPerception
 ```
  |Nombre | Desc |
  :--- | :---
- `IPerceptionHandler` | Obliga a implementar una propiedad de tipo `Perception`.
   `Perception` | Clase base para las percepciones. Representa una percepción que puede comprobar un agente.
  `ConditionPerception` | Percepción que consiste en ejecutar un delegado de tipo Func\<bool\>.
  `ExecutionStatusPerception` | Percepción que comprueba el valor `Status` de un elemento que implemente `IStatusHander`. Puede usarse para comprobar si un nodo está en ejecución, crear transiciones en una FSM para salir de un estado que ha terminado, salir de subgrafos, etc.
@@ -92,7 +81,6 @@ Perception <|-- FinishExecutionPerception
 ```mermaid
 classDiagram
 
-class IActionHandler
 class BehaviourGraph
 class IStatusHandler
 class Node
@@ -102,7 +90,6 @@ class LeafNode
 class CompositeNode
 class DecoratorNode
 
-<<Interface>> IActionHandler
 <<Interface>> IStatusHandler
 
 <<Abstract>> BehaviourGraph
@@ -115,7 +102,6 @@ class DecoratorNode
 BehaviourGraph <|-- BehaviourTree
 Node <|-- BTNode
 IStatusHandler <|.. BTNode
-IActionHandler <|.. LeafNode
 BehaviourTree *-- BTNode
 BTNode <|-- DecoratorNode
 BTNode --* DecoratorNode
@@ -146,8 +132,7 @@ DecoratorNode <|-- LoopUntilNode
 DecoratorNode <|-- IteratorNode
 DecoratorNode <|-- ConditionDecoratorNode
 DecoratorNode <|-- SwitchDecoratorNode
-IPerceptionHandler <|.. ConditionDecoratorNode
-IPerceptionHandler <|.. SwitchDecoratorNode
+
 ```
 | Nombre | Desc |
  :--- | :--- 
@@ -190,28 +175,24 @@ classDiagram
 
 class Node
 class FSMNode
+class State
 class BehaviourGraph
 class IStatusHandler
-class IPerceptionHandler
-class IActionHandler
 
 <<Abstract>> Node
 <<Abstract>> FSMNode
 <<Abstract>> BehaviourGraph
 <<Interface>> IStatusHandler
-<<Interface>> IPerceptionHandler
-<<Interface>> IActionHandler
 
 BehaviourGraph <|-- FSM
 Node <|-- FSMNode
-IActionHandler <|.. FSMNode
-State --|> IStatusHandler
 FSMNode <|-- State
 FSMNode <|-- Transition
-State *--* Transition
+IStatusHandler <|-- State
+State <|-- ProbabilityState
+Transition <|-- ExitTransition
+Transition <|-- StateTransition
 
-FSM *-- State   
-Transition ..|> IPerceptionHandler
 ```
 
  | Nombre | Desc |
